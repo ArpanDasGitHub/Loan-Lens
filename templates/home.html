@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}LoanIQ — Smart Loan Eligibility{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+        min-height: calc(100vh - 64px);
+        display: flex; align-items: center; justify-content: center;
+        padding: 80px 24px;
+        text-align: center;
+    }
+    .hero-inner { max-width: 760px; }
+
+    .hero-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 6px 16px;
+        border: 1px solid var(--border);
+        border-radius: 100px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--gold);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 32px;
+        background: rgba(201,168,76,0.06);
+    }
+    .hero-badge::before { content: '●'; font-size: 0.5rem; }
+
+    .hero h1 {
+        font-size: clamp(2.6rem, 6vw, 4.2rem);
+        line-height: 1.1;
+        color: var(--cream);
+        margin-bottom: 24px;
+    }
+    .hero h1 em {
+        font-style: normal;
+        background: linear-gradient(135deg, var(--gold), var(--gold2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero p {
+        font-size: 1.1rem;
+        color: var(--muted);
+        max-width: 500px;
+        margin: 0 auto 48px;
+        line-height: 1.7;
+    }
+
+    .hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    .stats {
+        display: flex;
+        margin-top: 80px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--card);
+        backdrop-filter: blur(12px);
+    }
+    .stat { flex: 1; padding: 28px 24px; text-align: center; position: relative; }
+    .stat + .stat::before {
+        content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
+        width: 1px; background: var(--border);
+    }
+    .stat-num {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem; color: var(--gold);
+        display: block; line-height: 1; margin-bottom: 6px;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+
+    .features { max-width: 1000px; margin: 0 auto; padding: 0 24px 100px; }
+    .features-title { text-align: center; font-size: 1.8rem; color: var(--cream); margin-bottom: 48px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .feature-card {
+        padding: 28px; border-radius: var(--radius);
+        background: var(--card); border: 1px solid var(--border);
+        transition: border-color 0.3s, transform 0.3s;
+    }
+    .feature-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+    .feature-icon { font-size: 1.8rem; margin-bottom: 16px; display: block; }
+    .feature-card h3 { font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; color: var(--cream); margin-bottom: 8px; }
+    .feature-card p { font-size: 0.875rem; color: var(--muted); line-height: 1.6; }
+
+    @media (max-width: 480px) {
+        .stats { flex-direction: column; }
+        .stat + .stat::before { top: 0; left: 10%; right: 10%; bottom: auto; width: auto; height: 1px; }
+    }
+</style>
+
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-badge fade-up">AI-Powered Decision Engine</div>
+        <h1 class="fade-up fade-up-d1">
+            Know Your Loan<br>Eligibility <em>Instantly</em>
+        </h1>
+        <p class="fade-up fade-up-d2">
+            Enter your financial profile and get an intelligent prediction in seconds.
+            Powered by machine learning trained on real lending data.
+        </p>
+        <div class="hero-cta fade-up fade-up-d3">
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Start Free →</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline">Sign In</a>
+        </div>
+
+        <div class="stats fade-up" style="animation-delay:0.4s; opacity:0;">
+            <div class="stat">
+                <span class="stat-num">98%</span>
+                <span class="stat-label">Model Accuracy</span>
+            </div>
+            <div class="stat">
+                <span class="stat-num">&lt;2s</span>
+                <span class="stat-label">Prediction Time</span>
+            </div>
+            <div class="stat">
+                <span class="stat-num">11</span>
+                <span class="stat-label">Risk Factors</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <h2 class="features-title">Why LoanIQ?</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <span class="feature-icon">🤖</span>
+            <h3>Machine Learning Model</h3>
+            <p>Trained on thousands of historical loan applications to deliver precise eligibility predictions.</p>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">🔒</span>
+            <h3>Secure &amp; Private</h3>
+            <p>Your data is protected with hashed credentials and secure sessions. Financial info is never stored.</p>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">⚡</span>
+            <h3>Instant Results</h3>
+            <p>Get a clear approval or rejection signal in under two seconds — no waiting, no paperwork.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}Loan Eligibility Check — LoanIQ{% endblock %}
+
+{% block nav_links %}
+<a href="{{ url_for('logout') }}" class="btn btn-outline" style="font-size:0.85rem; padding:7px 16px;">Sign Out</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .predict-wrap {
+        max-width: 860px; margin: 0 auto;
+        padding: 60px 24px 80px;
+    }
+    .predict-header { margin-bottom: 40px; }
+    .predict-header h1 { font-size: 2.2rem; color: var(--cream); margin-bottom: 10px; }
+    .predict-header p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Result Banner */
+    .result-banner {
+        padding: 24px 28px;
+        border-radius: 12px;
+        margin-bottom: 36px;
+        display: flex; align-items: center; gap: 16px;
+        animation: slideIn 0.4s ease;
+    }
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-banner.approved {
+        background: linear-gradient(135deg, rgba(60,180,100,0.12), rgba(60,180,100,0.05));
+        border: 1px solid rgba(60,180,100,0.35);
+    }
+    .result-banner.rejected {
+        background: linear-gradient(135deg, rgba(220,60,60,0.12), rgba(220,60,60,0.05));
+        border: 1px solid rgba(220,60,60,0.35);
+    }
+    .result-icon { font-size: 2.2rem; flex-shrink: 0; }
+    .result-text h3 { font-family: 'DM Sans', sans-serif; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; }
+    .result-text p { font-size: 0.875rem; color: var(--muted); }
+    .result-banner.approved .result-text h3 { color: #6dcf90; }
+    .result-banner.rejected .result-text h3 { color: #e87070; }
+
+    /* Form grid */
+    .form-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 36px 40px;
+        backdrop-filter: blur(12px);
+    }
+
+    .section-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px 28px;
+        margin-bottom: 32px;
+    }
+    .form-grid .form-group { margin-bottom: 0; }
+    .form-grid .span-2 { grid-column: span 2; }
+
+    .form-actions {
+        display: flex; align-items: center; gap: 16px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        margin-top: 8px;
+    }
+    .form-actions .hint {
+        font-size: 0.8rem; color: var(--muted);
+    }
+
+    /* Input icons */
+    .input-prefix {
+        display: flex; align-items: center;
+    }
+    .input-prefix .prefix {
+        background: rgba(201,168,76,0.08);
+        border: 1px solid var(--border);
+        border-right: none;
+        border-radius: 8px 0 0 8px;
+        padding: 12px 12px;
+        font-size: 0.85rem;
+        color: var(--gold);
+        line-height: 1;
+        white-space: nowrap;
+    }
+    .input-prefix input {
+        border-radius: 0 8px 8px 0 !important;
+    }
+
+    @media (max-width: 600px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .form-grid .span-2 { grid-column: span 1; }
+        .form-card { padding: 24px 20px; }
+        .form-actions { flex-direction: column; align-items: stretch; }
+    }
+</style>
+
+<div class="predict-wrap">
+    <div class="predict-header fade-up">
+        <h1>Loan Eligibility Check</h1>
+        <p>Fill in your details below to receive an instant eligibility prediction.</p>
+    </div>
+
+    {% if prediction_text %}
+    <div class="result-banner {{ 'approved' if 'Congratulations' in prediction_text else 'rejected' }} fade-up">
+        <div class="result-icon">{{ '✅' if 'Congratulations' in prediction_text else '❌' }}</div>
+        <div class="result-text">
+            <h3>{{ 'Loan Approved!' if 'Congratulations' in prediction_text else 'Not Eligible' }}</h3>
+            <p>{{ prediction_text }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-card fade-up fade-up-d1">
+        <form action="{{ url_for('predict') }}" method="post">
+
+            <!-- Personal Info -->
+            <div class="section-label">Personal Information</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="Gender">Gender</label>
+                    <select id="Gender" name="Gender">
+                        <option value="1">Male</option>
+                        <option value="0">Female</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="Married">Marital Status</label>
+                    <select id="Married" name="Married">
+                        <option value="1">Married</option>
+                        <option value="0">Single</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="Dependents">Number of Dependents</label>
+                    <input type="number" id="Dependents" name="Dependents" placeholder="e.g. 2" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="Education">Education Level</label>
+                    <select id="Education" name="Education">
+                        <option value="1">Graduate</option>
+                        <option value="0">Not Graduate</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="Self_Employed">Employment Type</label>
+                    <select id="Self_Employed" name="Self_Employed">
+                        <option value="0">Salaried / Employed</option>
+                        <option value="1">Self-Employed</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Financial Info -->
+            <div class="section-label">Financial Details</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="applicantincome">Applicant Monthly Income</label>
+                    <div class="input-prefix">
+                        <span class="prefix">$</span>
+                        <input type="number" id="applicantincome" name="applicantincome" placeholder="e.g. 5000" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="coapplicantincome">Co-applicant Monthly Income</label>
+                    <div class="input-prefix">
+                        <span class="prefix">$</span>
+                        <input type="number" id="coapplicantincome" name="coapplicantincome" placeholder="e.g. 2000" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="loanamount">Loan Amount Requested</label>
+                    <div class="input-prefix">
+                        <span class="prefix">$</span>
+                        <input type="number" id="loanamount" name="loanamount" placeholder="e.g. 120000" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="loanamountterm">Loan Term</label>
+                    <div class="input-prefix">
+                        <span class="prefix">mo</span>
+                        <input type="number" id="loanamountterm" name="loanamountterm" placeholder="e.g. 360" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Property & Credit -->
+            <div class="section-label">Credit &amp; Property</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="credit_history">Credit History</label>
+                    <select id="credit_history" name="credit_history">
+                        <option value="1">Good standing (meets guidelines)</option>
+                        <option value="0">Poor / No credit history</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="property_area">Property Area</label>
+                    <select id="property_area" name="property_area">
+                        <option value="0">Urban</option>
+                        <option value="1">Semiurban</option>
+                        <option value="2">Rural</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" style="min-width:180px;">
+                    Check Eligibility →
+                </button>
+                <button type="reset" class="btn btn-outline">Reset</button>
+                <span class="hint">Results are generated by a trained ML model and are for informational purposes only.</span>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

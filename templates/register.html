@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Create Account — LoanIQ{% endblock %}
+
+{% block content %}
+<style>
+    .auth-wrap {
+        min-height: calc(100vh - 64px);
+        display: flex; align-items: center; justify-content: center;
+        padding: 40px 24px;
+    }
+    .auth-card {
+        width: 100%; max-width: 420px;
+        padding: 44px 40px;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid var(--border);
+        backdrop-filter: blur(20px);
+    }
+    .auth-header { text-align: center; margin-bottom: 36px; }
+    .auth-header .icon { font-size: 2.2rem; display: block; margin-bottom: 16px; }
+    .auth-header h1 { font-size: 1.9rem; color: var(--cream); margin-bottom: 8px; }
+    .auth-header p { font-size: 0.9rem; color: var(--muted); }
+
+    .field-icon { position: relative; }
+    .field-icon span {
+        position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+        font-size: 0.9rem; color: var(--muted); pointer-events: none;
+    }
+    .field-icon input { padding-left: 38px; }
+
+    .form-footer {
+        text-align: center; margin-top: 24px;
+        font-size: 0.875rem; color: var(--muted);
+    }
+    .form-footer a { color: var(--gold); text-decoration: none; font-weight: 500; }
+    .form-footer a:hover { text-decoration: underline; }
+
+    .error-msg { color: #e87070; font-size: 0.8rem; margin-top: 6px; display: block; }
+
+    .rules {
+        margin-top: 8px;
+        padding: 12px 14px;
+        background: rgba(201,168,76,0.05);
+        border-radius: 6px;
+        border-left: 2px solid var(--gold);
+    }
+    .rules p { font-size: 0.78rem; color: var(--muted); line-height: 1.8; }
+    .rules p span { color: var(--gold); font-weight: 600; }
+</style>
+
+<div class="auth-wrap">
+    <div class="auth-card fade-up">
+        <div class="auth-header">
+            <span class="icon">✦</span>
+            <h1>Create Account</h1>
+            <p>Get started with your free LoanIQ account</p>
+        </div>
+
+        <form method="POST" action="">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="field-icon">
+                    <span>👤</span>
+                    {{ form.username(id="username", placeholder="Choose a username") }}
+                </div>
+                {% for err in form.username.errors %}
+                    <span class="error-msg">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="field-icon">
+                    <span>🔒</span>
+                    {{ form.password(id="password", placeholder="Create a password") }}
+                </div>
+                {% for err in form.password.errors %}
+                    <span class="error-msg">{{ err }}</span>
+                {% endfor %}
+                <div class="rules">
+                    <p>
+                        <span>Minimum 4 characters</span> · Maximum 20 characters
+                    </p>
+                </div>
+            </div>
+
+            {{ form.submit(class="btn btn-primary btn-full") }}
+        </form>
+
+        <div class="divider"><span>or</span></div>
+
+        <div class="form-footer">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Sign in →</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
